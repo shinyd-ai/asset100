@@ -18,6 +18,7 @@ def test_select_sync_mailboxes_finds_inbox_and_naver_smart_mailboxes():
         b'(\\HasNoChildren \\Inbox) "/" "INBOX"',
         b'(\\HasNoChildren) "/" "&zK2tbAC3rLDIHA-"',  # billing/payment
         b'(\\HasNoChildren) "/" "&zK2tbMEc1Wg-"',      # statements
+        b'(\\HasNoChildren) "/" "&znS03Md0xqmzAK4IuoXBOMEc-"',  # 카드이용대금명세서
         b'(\\HasNoChildren) "/" "SNS"',
     ]
 
@@ -25,6 +26,7 @@ def test_select_sync_mailboxes_finds_inbox_and_naver_smart_mailboxes():
         "INBOX",
         "&zK2tbAC3rLDIHA-",
         "&zK2tbMEc1Wg-",
+        "&znS03Md0xqmzAK4IuoXBOMEc-",
     ]
 
 

@@ -24,7 +24,8 @@ load_dotenv()
 NAVER_EMAIL = os.getenv('NAVER_EMAIL')
 NAVER_PASSWORD = os.getenv('NAVER_PASSWORD')
 
-SYNC_MAILBOX_NAMES = ('INBOX', '청구·결제', '청구서함')
+REQUIRED_MAILBOX_NAMES = ('INBOX', '청구·결제')
+SYNC_MAILBOX_NAMES = ('INBOX', '청구·결제', '청구서함', '카드이용대금명세서')
 
 CARD_SENDER_HINTS = (
     '카드', 'card', 'hanacard', 'shinhancard', 'samsungcard', 'hyundaicard',
@@ -534,7 +535,7 @@ def fetch_and_sync_card_emails(max_emails=50, mark_seen=False, password_6=None,
         list_status, mailbox_lines = mail.list()
         mailboxes = select_sync_mailboxes(mailbox_lines if list_status == 'OK' else [])
         discovered_names = {decode_imap_utf7(name) for name in mailboxes}
-        missing_mailboxes = [name for name in SYNC_MAILBOX_NAMES if name not in discovered_names]
+        missing_mailboxes = [name for name in REQUIRED_MAILBOX_NAMES if name not in discovered_names]
         if missing_mailboxes:
             mail.logout()
             return {
