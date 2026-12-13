@@ -59,6 +59,10 @@ def test_transaction_analytics_are_above_a_full_width_table():
     assert '.tx-analytics-body { max-height: none; overflow: visible; }' in _read("static/css/style.css")
     assert html.index('id="txHistoryPanel"') < html.index('id="txCardFilter"')
     assert html.index('id="fundBreakdown"') < html.index('id="txCardFilter"')
+    assert html.index('id="cardBreakdown"') < html.index('id="txCardFilter"')
+    assert 'id="tab-card-breakdown-btn"' in html
+    assert 'renderCardBreakdown' in html
+    assert 'filterByCard' in html
     assert html.index('id="catBreakdown"') < html.index('id="txCardFilter"')
     assert '<div class="col-12">\n        <div class="card border-0 shadow-sm">' in html
 
@@ -103,3 +107,4 @@ def test_mail_sync_uses_two_reviewable_checkbox_steps():
     assert "approveUnmatchedMail" in html
     assert "matched_transaction" in html
     assert "renderMailTransactionResults" in html
+    assert "item.name" in html

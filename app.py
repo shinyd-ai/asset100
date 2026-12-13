@@ -293,8 +293,18 @@ def api_card_tx():
             [{'name': n, 'total': t} for n, t in fund_map.items()],
             key=lambda x: x['total'], reverse=True
         )
+        # 카드별 집계
+        card_map = {}
+        for r in rows:
+            cname = r['card_name'] or '-'
+            card_map[cname] = card_map.get(cname, 0) + r['amount']
+        by_card = sorted(
+            [{'name': n, 'total': t} for n, t in card_map.items()],
+            key=lambda x: x['total'], reverse=True
+        )
         return jsonify({'rows': [serialize_card_transaction(row) for row in rows], 'total': total,
-                        'by_category': by_category, 'by_fund_group': by_fund_group})
+                        'by_category': by_category, 'by_fund_group': by_fund_group,
+                        'by_card': by_card})
 
     data = request.json
     db.execute(

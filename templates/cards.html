@@ -437,11 +437,31 @@
       </div>
       <div class="col-md-6 order-1">
         <div class="card border-0 shadow-sm h-100">
-          <button type="button" class="card-header bg-white border-0 pt-3 pb-0 fw-semibold d-flex justify-content-between align-items-center text-start" onclick="txGrid.resetFilters()" title="클릭 시 모든 필터 해제">
-            <span><i class="bi bi-wallet2 me-2 text-warning"></i>자금 그룹별 지출</span>
-            <span class="text-muted fw-normal small">전체보기 <i class="bi bi-chevron-right"></i></span>
-          </button>
-          <div class="card-body tx-analytics-body" id="fundBreakdown"><p class="text-muted text-center small mb-0">조회 후 표시됩니다.</p></div>
+          <div class="card-header bg-white border-0 pt-3 pb-0 fw-semibold d-flex justify-content-between align-items-center gap-2">
+            <ul class="nav nav-pills nav-sm gap-1" id="fundCardBreakdownTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active py-1 px-2 small fw-semibold" id="tab-fund-breakdown-btn" data-bs-toggle="tab" data-bs-target="#fundBreakdown" type="button" role="tab" aria-controls="fundBreakdown" aria-selected="true">
+                  <i class="bi bi-wallet2 me-1 text-warning"></i>자금 그룹별 지출
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link py-1 px-2 small fw-semibold" id="tab-card-breakdown-btn" data-bs-toggle="tab" data-bs-target="#cardBreakdown" type="button" role="tab" aria-controls="cardBreakdown" aria-selected="false">
+                  <i class="bi bi-credit-card me-1 text-primary"></i>카드별 지출
+                </button>
+              </li>
+            </ul>
+            <button type="button" class="btn btn-link btn-sm text-muted text-decoration-none p-0 fw-normal text-nowrap" onclick="txGrid.resetFilters()" title="클릭 시 모든 필터 해제">
+              전체보기 <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+          <div class="card-body tx-analytics-body tab-content">
+            <div class="tab-pane fade show active" id="fundBreakdown" role="tabpanel" aria-labelledby="tab-fund-breakdown-btn">
+              <p class="text-muted text-center small mb-0">조회 후 표시됩니다.</p>
+            </div>
+            <div class="tab-pane fade" id="cardBreakdown" role="tabpanel" aria-labelledby="tab-card-breakdown-btn">
+              <p class="text-muted text-center small mb-0">조회 후 표시됩니다.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="col-md-6 order-2">
@@ -752,6 +772,7 @@ const txGrid = new GridTable({
     document.getElementById('btn-clear-filter').classList.toggle('d-none', !hasFilter);
     
     renderFundBreakdown(meta.by_fund_group ?? [], meta.total ?? 0);
+    renderCardBreakdown(meta.by_card ?? [], meta.total ?? 0);
     renderCatBreakdown(meta.by_category ?? [], meta.total ?? 0);
     updateSelectionUI(new Set());
     mobileTxController.setRows(rows);
@@ -1259,6 +1280,41 @@ function toggleFundGroupStatus(name) {
 
 function filterByFundGroup(name) {
   txGrid.filters['fund_group_id'] = new Set([name]);
+  txGrid._renderAll();
+  window.scrollTo({ top: document.getElementById('txTable').offsetTop - 100, behavior: 'smooth' });
+}
+
+// ── 카드별 지출 사이드패널 ────────────────────────────────────
+const CARD_COLORS = ['#0D47A1','#1976D2','#0288D1','#0097A7','#00796B','#388E3C','#5D4037','#455A64'];
+
+function renderCardBreakdown(byCard, total) {
+  const el = document.getElementById('cardBreakdown');
+  if (!el) return;
+  if (!byCard.length) {
+    el.innerHTML = '<p class="text-muted text-center small mt-3">거래 내역이 없습니다.</p>';
+    return;
+  }
+  el.innerHTML = byCard.map((item, i) => {
+    const pct   = total ? Math.round(item.total / total * 100) : 0;
+    const color = CARD_COLORS[i % CARD_COLORS.length];
+    return `
+      <div class="mb-3 card-breakdown-item" data-card-name="${escapeHtml(item.name)}" style="cursor:pointer; opacity:0.9" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.9" title="클릭 시 해당 카드 거래 필터링">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-primary-emphasis">${escapeHtml(item.name)}</span>
+          <span class="small text-muted">${fmt(item.total)}원 <span class="text-secondary">(${pct}%)</span></span>
+        </div>
+        <div class="progress" style="height:6px">
+          <div class="progress-bar" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
+        </div>
+      </div>`;
+  }).join('');
+  el.querySelectorAll('.card-breakdown-item').forEach(row => {
+    row.addEventListener('click', () => filterByCard(row.dataset.cardName));
+  });
+}
+
+function filterByCard(name) {
+  txGrid.filters['card_id'] = new Set([name]);
   txGrid._renderAll();
   window.scrollTo({ top: document.getElementById('txTable').offsetTop - 100, behavior: 'smooth' });
 }
@@ -1827,7 +1883,10 @@ function renderMailCandidates(group) {
   const rows = mailCandidates[group];
   el.body.innerHTML = rows.length ? rows.map((item, index) => {
     const selectable = group === 'statement' || item.match_status === 'matched';
-    const detail = group === 'payment' ? `<div class="small mt-1 ${item.match_status === 'matched' ? 'text-success' : 'text-muted'}">${escapeHtml(transactionMatchText(item))}</div>` : '';
+    const parsedLine = group === 'payment' && item.name
+      ? `<div class="small text-primary-emphasis fw-semibold mt-1">${escapeHtml(item.name)}${item.amount != null ? ` · ${Number(item.amount).toLocaleString()}원` : ''}</div>`
+      : '';
+    const detail = group === 'payment' ? `${parsedLine}<div class="small mt-1 ${item.match_status === 'matched' ? 'text-success' : 'text-muted'}">${escapeHtml(transactionMatchText(item))}</div>` : '';
     return `
     <tr data-candidate-id="${escapeHtml(item.candidate_id)}">
       <td><input type="checkbox" class="candidate-checkbox" data-group="${group}" data-index="${index}" ${selectable ? 'checked' : 'disabled'} aria-label="이 메일 선택"></td>
