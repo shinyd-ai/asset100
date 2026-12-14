@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h2 class="fw-bold mb-0"><i class="bi bi-wallet2 me-2 text-warning"></i>자금 관리</h2>
+  <h1 class="h2 fw-bold mb-0"><i class="bi bi-wallet2 me-2 text-warning-emphasis"></i>자금 관리</h1>
 </div>
 
 <ul class="nav nav-tabs mb-3" id="fundTabs">
@@ -20,10 +20,10 @@
       <div class="card-body py-2">
         <div class="row g-2 align-items-center">
           <div class="col-auto">
-            <select id="summaryYear" class="form-select form-select-sm"></select>
+            <select id="summaryYear" class="form-select form-select-sm" aria-label="연도 선택"></select>
           </div>
           <div class="col-auto">
-            <select id="summaryMonth" class="form-select form-select-sm"></select>
+            <select id="summaryMonth" class="form-select form-select-sm" aria-label="월 선택"></select>
           </div>
           <div class="col-auto">
             <button class="btn btn-sm btn-primary" onclick="loadSummary()">조회</button>
@@ -39,8 +39,8 @@
     <!-- 월별 예산 설정 -->
     <div class="card border-0 shadow-sm mt-4">
       <div class="card-header bg-white border-0 pt-3 fw-semibold d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-sliders me-2 text-warning"></i>월별 예산 설정</span>
-        <button class="btn btn-sm btn-outline-warning" onclick="saveBudgets()">
+        <span><i class="bi bi-sliders me-2 text-warning-emphasis"></i>월별 예산 설정</span>
+        <button class="btn btn-sm btn-primary" onclick="saveBudgets()">
           <i class="bi bi-save me-1"></i>저장
         </button>
       </div>
@@ -197,7 +197,7 @@ function renderBudgetInputs() {
     <div class="col-md-3 col-sm-4 col-6">
       <label class="form-label small fw-semibold">${g.name}</label>
       <div class="input-group input-group-sm">
-        <input type="number" class="form-control" id="budget_${g.id}"
+        <input type="number" class="form-control" id="budget_${g.id}" aria-label="${g.name} 월별 예산"
                value="${currentBudgets[g.id] || 0}" min="0" step="10000">
         <span class="input-group-text">원</span>
       </div>

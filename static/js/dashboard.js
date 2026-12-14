@@ -154,7 +154,15 @@ function renderIncomeExpenseBar(incomeCats, expenseCats) {
       responsive: true,
       plugins: { legend: { position: 'top' } },
       scales: {
-        y: { ticks: { callback: v => (v / 10000).toFixed(0) + '만' } }
+        y: {
+          beginAtZero: true,
+          suggestedMax: 100000,
+          ticks: {
+            stepSize: 10000,
+            maxTicksLimit: 6,
+            callback: v => (v / 10000).toFixed(0) + '만'
+          }
+        }
       }
     }
   });

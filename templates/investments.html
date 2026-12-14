@@ -2,13 +2,13 @@
 {% block title %}투자 관리{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h2 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>투자 관리</h2>
-  <div class="d-flex gap-2">
-    <button id="btn-sync-toss" class="btn btn-outline-primary" onclick="syncTossStockTx()">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h2 fw-bold mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>투자 관리</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <button id="btn-sync-toss" class="btn btn-sm btn-outline-primary" onclick="syncTossStockTx()">
       <i class="bi bi-download me-1"></i>토스 매매내역 가져오기
     </button>
-    <button id="btn-sync-prices" class="btn btn-primary" onclick="syncPrices()">
+    <button id="btn-sync-prices" class="btn btn-sm btn-primary" onclick="syncPrices()">
       <i class="bi bi-arrow-clockwise me-1"></i>실시간 가격 업데이트
     </button>
   </div>
@@ -32,13 +32,13 @@
   <!-- 주식 탭 -->
   <div class="tab-pane fade show active" id="tab-stocks">
     <!-- 포지션 헤더 -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="text-muted small">
         평가총액: <strong id="stocks-total" class="text-primary">-</strong> &nbsp;|&nbsp;
         미실현손익: <strong id="stocks-profit">-</strong> &nbsp;|&nbsp;
         실현손익: <strong id="stocks-realized">-</strong>
       </div>
-      <button class="btn btn-outline-primary btn-sm" onclick="stockGrid.addRow()">
+      <button class="btn btn-outline-primary btn-sm text-nowrap" onclick="stockGrid.addRow()">
         <i class="bi bi-plus-lg me-1"></i>종목 등록
       </button>
     </div>
@@ -73,10 +73,10 @@
 
     <!-- 월별 매수 비중 비교 -->
     <div class="card border-0 shadow-sm mb-3">
-      <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+      <div class="card-header bg-white border-0 pt-3 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span class="fw-semibold"><i class="bi bi-grid-3x3-gap me-2 text-success"></i>월별 매수 비중 비교</span>
-        <div class="d-flex gap-2 align-items-center">
-          <select id="monthlyBuyMonths" class="form-select form-select-sm" style="width:auto" onchange="loadMonthlyBuyComparison()">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <select id="monthlyBuyMonths" class="form-select form-select-sm" style="width:auto" aria-label="조회 개월 수" onchange="loadMonthlyBuyComparison()">
             <option value="3">최근 3개월</option>
             <option value="6" selected>최근 6개월</option>
             <option value="12">최근 12개월</option>
@@ -98,13 +98,13 @@
 
     <!-- 거래내역 -->
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+      <div class="card-header bg-white border-0 pt-3 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span class="fw-semibold"><i class="bi bi-journal-text me-2 text-secondary"></i>매매 거래내역</span>
-        <div class="d-flex gap-2 align-items-center">
-          <select id="txStockFilter" class="form-select form-select-sm" style="width:auto" onchange="stockTxGrid.load()">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <select id="txStockFilter" class="form-select form-select-sm" style="width:auto" aria-label="종목 필터" onchange="stockTxGrid.load()">
             <option value="">전체 종목</option>
           </select>
-          <select id="stockTxRange" class="form-select form-select-sm" style="width:auto" onchange="onStockTxRangeChange()">
+          <select id="stockTxRange" class="form-select form-select-sm" style="width:auto" aria-label="거래 기간 필터" onchange="onStockTxRangeChange()">
             <option value="all">전체 거래</option>
             <option value="month">월별 조회</option>
           </select>
@@ -139,7 +139,7 @@
 
   <!-- ETF 탭 -->
   <div class="tab-pane fade" id="tab-etf">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="text-muted small">
         평가총액: <strong id="etf-total" class="text-primary">-</strong> &nbsp;|&nbsp;
         수익률: <strong id="etf-return">-</strong>
@@ -171,7 +171,7 @@
 
   <!-- 코인 탭 -->
   <div class="tab-pane fade" id="tab-crypto">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="text-muted small">
         평가총액: <strong id="crypto-total" class="text-primary">-</strong> &nbsp;|&nbsp;
         수익률: <strong id="crypto-return">-</strong>

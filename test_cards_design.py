@@ -118,11 +118,14 @@ def test_mobile_and_sitewide_design_improvements():
 
     assert "pretendard" in base_html.lower()
     assert "max-width: 768px" in base_html
-    assert "body:has(#mobileTxSaveBar:not([hidden])) #mobileNavToggle" in css
+    assert ".mobile-topbar" in css
     assert ".mobile-tx-chip--card" in css
     assert "mobile-tx-chip--card" in cards_html
     assert "mobileTxSheetDone" in cards_html
     assert "scrollToTxList" in cards_html
     assert "flex-wrap gap-2" in cards_html
+    assert "allRows" in cards_html
+    assert "openNewSheet" in cards_html
+    assert "mobile-topbar" in base_html
     assert "kpi-number" in dash_html
     assert Path("DESIGN.md").exists()

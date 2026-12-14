@@ -288,7 +288,7 @@ class GridTable {
       }
       return `<td${cls}>${content}</td>`;
     });
-    cells.push(`<td class="text-center"><button class="btn btn-sm btn-outline-danger py-0" data-ga="d" data-id="${r.id}"><i class="bi bi-trash"></i></button></td>`);
+    cells.push(`<td class="text-center"><button class="btn btn-sm btn-outline-danger py-0" data-ga="d" data-id="${r.id}" aria-label="행 삭제"><i class="bi bi-trash" aria-hidden="true"></i></button></td>`);
     const cbCell = this.selectable
       ? `<td class="text-center"><input type="checkbox" class="form-check-input row-cb" value="${r.id}"${this.selected.has(String(r.id)) ? ' checked' : ''}></td>`
       : '';

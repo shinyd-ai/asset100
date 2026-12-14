@@ -438,15 +438,15 @@
       <div class="col-md-6 order-1">
         <div class="card border-0 shadow-sm h-100">
           <div class="card-header bg-white border-0 pt-3 pb-0 fw-semibold d-flex justify-content-between align-items-center gap-2">
-            <ul class="nav nav-pills nav-sm gap-1" id="fundCardBreakdownTabs" role="tablist">
+            <ul class="nav nav-pills nav-sm flex-nowrap gap-1" id="fundCardBreakdownTabs" role="tablist">
               <li class="nav-item" role="presentation">
-                <button class="nav-link active py-1 px-2 small fw-semibold" id="tab-fund-breakdown-btn" data-bs-toggle="tab" data-bs-target="#fundBreakdown" type="button" role="tab" aria-controls="fundBreakdown" aria-selected="true">
-                  <i class="bi bi-wallet2 me-1 text-warning"></i>자금 그룹별 지출
+                <button class="nav-link active py-1 px-2 small fw-semibold text-nowrap" id="tab-fund-breakdown-btn" data-bs-toggle="tab" data-bs-target="#fundBreakdown" type="button" role="tab" aria-controls="fundBreakdown" aria-selected="true">
+                  <i class="bi bi-wallet2 me-1 text-warning-emphasis"></i>자금 그룹별
                 </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link py-1 px-2 small fw-semibold" id="tab-card-breakdown-btn" data-bs-toggle="tab" data-bs-target="#cardBreakdown" type="button" role="tab" aria-controls="cardBreakdown" aria-selected="false">
-                  <i class="bi bi-credit-card me-1 text-primary"></i>카드별 지출
+                <button class="nav-link py-1 px-2 small fw-semibold text-nowrap" id="tab-card-breakdown-btn" data-bs-toggle="tab" data-bs-target="#cardBreakdown" type="button" role="tab" aria-controls="cardBreakdown" aria-selected="false">
+                  <i class="bi bi-credit-card me-1 text-primary"></i>카드별
                 </button>
               </li>
             </ul>
@@ -503,10 +503,10 @@
             <button class="btn btn-sm btn-outline-success" onclick="autoCategorizeTx()" title="잠금되지 않은 거래에 카테고리 자동 적용">
               <i class="bi bi-magic me-1"></i>카테고리 자동매핑
             </button>
-            <button class="btn btn-sm btn-outline-warning" onclick="autoFundGroupTx()" title="잠금되지 않은 거래에 자금 그룹 자동 적용">
+            <button class="btn btn-sm btn-outline-warning text-warning-emphasis" onclick="autoFundGroupTx()" title="잠금되지 않은 거래에 자금 그룹 자동 적용">
               <i class="bi bi-magic me-1"></i>자금 그룹 자동매핑
             </button>
-            <button class="btn btn-sm btn-outline-info text-info-emphasis" onclick="txGrid.addRow()">
+            <button class="btn btn-sm btn-outline-info text-info-emphasis" onclick="addCardTransaction()">
               <i class="bi bi-plus-lg me-1"></i>거래 추가
             </button>
           </div>
@@ -584,17 +584,17 @@
               <table class="table table-hover mb-0" id="txTable" style="table-layout: fixed; min-width: 1000px">
                 <thead class="table-light">
                   <tr>
-                    <th style="width: 44px" class="text-center"><input type="checkbox" class="form-check-input cb-all" onchange="txGrid.selectAll(this.checked)"></th>
-                    <th style="width: 110px" class="th-filter" data-key="date">날짜 <i class="bi bi-filter filter-icon"></i></th>
-                    <th style="width: 120px" class="th-filter" data-key="card_id">카드 <i class="bi bi-filter filter-icon"></i></th>
-                    <th style="width: 18%" class="th-filter" data-key="name">가맹점 <i class="bi bi-filter filter-icon"></i></th>
-                    <th style="width: 120px" class="th-filter" data-key="category">카테고리 <i class="bi bi-filter filter-icon"></i></th>
-                    <th style="width: 120px" class="th-filter" data-key="fund_group_id">자금 그룹 <i class="bi bi-filter filter-icon"></i></th>
-                    <th style="width: 110px" class="text-end">금액</th>
-                    <th style="width: 80px">할부</th>
-                    <th style="width: 200px">메모</th>
-                    <th style="width: 74px" class="text-center">과거</th>
-                    <th style="width: 100px" class="text-center">삭제</th>
+                    <th style="width: 44px" class="text-center"><input type="checkbox" class="form-check-input cb-all" aria-label="전체 거래 선택" onchange="txGrid.selectAll(this.checked)"></th>
+                    <th style="width: 104px" class="th-filter" data-key="date">날짜 <i class="bi bi-filter filter-icon"></i></th>
+                    <th style="width: 104px" class="th-filter" data-key="card_id">카드 <i class="bi bi-filter filter-icon"></i></th>
+                    <th style="width: 24%" class="th-filter" data-key="name">가맹점 <i class="bi bi-filter filter-icon"></i></th>
+                    <th style="width: 112px" class="th-filter" data-key="category">카테고리 <i class="bi bi-filter filter-icon"></i></th>
+                    <th style="width: 112px" class="th-filter" data-key="fund_group_id">자금 그룹 <i class="bi bi-filter filter-icon"></i></th>
+                    <th style="width: 108px" class="text-end">금액</th>
+                    <th style="width: 76px">할부</th>
+                    <th style="width: 165px">메모</th>
+                    <th style="width: 68px" class="text-center">과거</th>
+                    <th style="width: 84px" class="text-center">삭제</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -778,7 +778,7 @@ const txGrid = new GridTable({
     renderCardBreakdown(meta.by_card ?? [], meta.total ?? 0);
     renderCatBreakdown(meta.by_category ?? [], meta.total ?? 0);
     updateSelectionUI(new Set());
-    mobileTxController.setRows(rows);
+    mobileTxController.setRows(rows, false);
   },
   onSelectChange: selected => updateSelectionUI(selected),
   onStartEdit: (tr, row) => {
@@ -804,21 +804,30 @@ const _origTxRenderAll = txGrid._renderAll.bind(txGrid);
 txGrid._renderAll = function() {
   _origTxRenderAll();
   if (typeof mobileTxController !== 'undefined') {
-    mobileTxController.setRows(this.visibleRows || this.rows || []);
+    mobileTxController.setRows(this.visibleRows || this.rows || [], true);
   }
 };
+
+function addCardTransaction() {
+  if (window.matchMedia('(max-width: 768px)').matches) {
+    mobileTxController.openNewSheet();
+  } else {
+    txGrid.addRow();
+  }
+}
 
 const rulesGrid = new GridTable({
   tableId: 'rulesTable',
   columns: [
     { key: 'keyword',  type: 'text' },
     { key: 'category', type: 'select', options: () => allCategories,
-      render: v => v ? `<span class="badge bg-info-subtle text-info">${v}</span>` : '-' },
+      render: v => v ? `<span class="badge bg-info-subtle text-info-emphasis">${v}</span>` : '-' },
   ],
   apiUrl: '/api/card-category-rules',
 });
 
 const mobileTxController = {
+  allRows: [],
   rows: [],
   draftChanges: new Map(),
   selectedIds: new Set(),
@@ -827,7 +836,8 @@ const mobileTxController = {
   sheetTransactionId: null,
   saving: false,
 
-  setRows(rows) {
+  setRows(rows, isFiltered = false) {
+    if (!isFiltered) this.allRows = rows;
     this.rows = rows;
     this.selectedIds = new Set([...this.selectedIds].filter(id => rows.some(row => row.id === id)));
     this.render();
@@ -843,12 +853,13 @@ const mobileTxController = {
   },
 
   effectiveRow(id) {
-    const row = this.rows.find(item => item.id === id);
+    const row = this.allRows.find(item => item.id === id) || this.rows.find(item => item.id === id);
     return row ? {...row, ...(this.draftChanges.get(id) || {})} : null;
   },
 
   applyField(id, field, value) {
-    const source = this.rows.find(row => row.id === id);
+    if (id === 'new') return;
+    const source = this.allRows.find(row => row.id === id) || this.rows.find(row => row.id === id);
     if (!source) return;
     const patch = {...(this.draftChanges.get(id) || {})};
     if (value === source[field]) delete patch[field];
@@ -892,10 +903,54 @@ const mobileTxController = {
     const row = this.effectiveRow(id);
     if (!row) return;
     this.sheetTransactionId = id;
+    document.getElementById('mobileTxSheetTitle').textContent = '카드 거래 수정';
+    document.getElementById('mobileTxSheetDone').textContent = '적용';
     this.syncSheet(row);
     document.getElementById('mobileTxEditSheet').hidden = false;
     document.getElementById('mobileTxSheetBackdrop').hidden = false;
     document.getElementById('mobileTxMerchant').focus();
+  },
+
+  openNewSheet() {
+    this.sheetTransactionId = 'new';
+    document.getElementById('mobileTxSheetTitle').textContent = '새 카드 거래 추가';
+    document.getElementById('mobileTxSheetDone').textContent = '등록';
+    const y = document.getElementById('txYear').value;
+    const m = String(document.getElementById('txMonth').value).padStart(2, '0');
+    const d = String(new Date().getDate()).padStart(2, '0');
+    this.syncSheet({
+      name: '', category: '', fund_group_id: '', amount: 0, memo: '', installment: 1,
+      date: `${y}-${m}-${d}`,
+    });
+    document.getElementById('mobileTxEditSheet').hidden = false;
+    document.getElementById('mobileTxSheetBackdrop').hidden = false;
+    document.getElementById('mobileTxMerchant').focus();
+  },
+
+  async submitSheetDone() {
+    if (this.sheetTransactionId === 'new') {
+      const cardId = document.getElementById('txCardFilter').value || (allCards[0]?.id ?? null);
+      const body = {
+        card_id: cardId ? Number(cardId) : null,
+        date: document.getElementById('mobileTxDate').value,
+        name: document.getElementById('mobileTxMerchant').value.trim(),
+        category: document.getElementById('mobileTxCategory').value,
+        fund_group_id: document.getElementById('mobileTxFundGroup').value ? Number(document.getElementById('mobileTxFundGroup').value) : null,
+        amount: Number(document.getElementById('mobileTxAmount').value || 0),
+        installment: Number(document.getElementById('mobileTxInstallment').value || 1),
+        memo: document.getElementById('mobileTxMemo').value,
+      };
+      if (!body.name) { alert('가맹점명을 입력해주세요.'); return; }
+      const res = await fetch('/api/card-tx', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+      });
+      if (!res.ok) { alert('거래를 등록하지 못했습니다.'); return; }
+      this.closeSheet();
+      document.getElementById('mobileTxStatus').textContent = '새 거래가 등록되었습니다.';
+      await txGrid.load();
+      return;
+    }
+    this.closeSheet();
   },
 
   closeSheet() {
@@ -981,11 +1036,11 @@ const mobileTxController = {
   async save() {
     if (!this.hasUnsavedChanges() || this.saving) return;
     const changes = [...this.draftChanges.entries()].map(([id, fields]) => {
-      const source = this.rows.find(row => row.id === id);
+      const source = this.allRows.find(row => row.id === id) || this.rows.find(row => row.id === id);
       const base = Object.fromEntries(Object.keys(fields).map(field => [field, source[field]]));
       return {id, base, fields};
     });
-    const linkedBudgetCount = changes.filter(change => this.rows.find(row => row.id === change.id)?.budget_linked).length;
+    const linkedBudgetCount = changes.filter(change => (this.allRows.find(row => row.id === change.id) || this.rows.find(row => row.id === change.id))?.budget_linked).length;
     if (!window.confirm(`${changes.length}건을 저장합니다. 가계부 ${linkedBudgetCount}건도 함께 반영됩니다.`)) return;
     this.saving = true;
     this.render();
@@ -1023,7 +1078,7 @@ const mobileTxController = {
 document.getElementById('mobileTxSelectionToggle').addEventListener('click', () => mobileTxController.toggleSelectionMode());
 document.getElementById('mobileTxSaveButton').addEventListener('click', () => mobileTxController.save());
 document.getElementById('mobileTxSheetClose').addEventListener('click', () => mobileTxController.closeSheet());
-document.getElementById('mobileTxSheetDone')?.addEventListener('click', () => mobileTxController.closeSheet());
+document.getElementById('mobileTxSheetDone')?.addEventListener('click', () => mobileTxController.submitSheetDone());
 document.getElementById('mobileTxSheetBackdrop').addEventListener('click', () => mobileTxController.closeSheet());
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && mobileTxController.sheetTransactionId !== null) {

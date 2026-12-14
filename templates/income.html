@@ -3,8 +3,8 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h2 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2 text-success"></i>수입 관리</h2>
-  <button class="btn btn-success" onclick="grid.addRow()">
+  <h1 class="h2 fw-bold mb-0"><i class="bi bi-cash-coin me-2 text-success"></i>수입 관리</h1>
+  <button class="btn btn-primary" onclick="grid.addRow()">
     <i class="bi bi-plus-lg me-1"></i>행 추가
   </button>
 </div>
@@ -14,10 +14,10 @@
   <div class="card-body py-2">
     <div class="row g-2 align-items-center">
       <div class="col-auto">
-        <select id="filterYear" class="form-select form-select-sm"></select>
+        <select id="filterYear" class="form-select form-select-sm" aria-label="연도 선택"></select>
       </div>
       <div class="col-auto">
-        <select id="filterMonth" class="form-select form-select-sm"></select>
+        <select id="filterMonth" class="form-select form-select-sm" aria-label="월 선택"></select>
       </div>
       <div class="col-auto">
         <button class="btn btn-sm btn-primary" onclick="grid.load()">조회</button>

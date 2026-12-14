@@ -3,9 +3,9 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h2 class="fw-bold mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>월별 결산</h2>
+  <h1 class="h2 fw-bold mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>월별 결산</h1>
   <div class="d-flex align-items-center gap-2">
-    <select id="yearSelect" class="form-select form-select-sm" style="width:120px"></select>
+    <select id="yearSelect" class="form-select form-select-sm" style="width:120px" aria-label="조회 연도 선택"></select>
     <button class="btn btn-sm btn-primary" onclick="loadData()">조회</button>
   </div>
 </div>

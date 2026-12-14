@@ -4,6 +4,7 @@ body {
   min-height: 100vh;
   background: #f0f2f5;
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  word-break: keep-all;
 }
 
 .skip-link {
@@ -12,7 +13,7 @@ body {
   transform: translateY(-150%);
 }
 .skip-link:focus-visible { transform: translateY(0); }
-#mobileNavToggle, #sidebarBackdrop { display: none; }
+.mobile-topbar, #mobileNavToggle, #sidebarBackdrop { display: none; }
 
 .card-workspace-tabs {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -35,6 +36,7 @@ body {
 .card-workspace-nav:focus-visible { outline: 3px solid rgba(21,101,192,0.28); outline-offset: 2px; }
 .section-heading { border-left: 3px solid #1565C0; padding-left: 0.8rem; }
 .table td.text-end, .table th.text-end, #txTotal, #totalAmount, .kpi-number, #mobileTxSummaryAmount, .mobile-tx-amount { font-variant-numeric: tabular-nums; }
+.kpi-number { font-size: clamp(0.95rem, 3.5vw, 1.5rem); white-space: nowrap; }
 .tx-memo-cell {
   display: block;
   max-width: 200px;
@@ -46,6 +48,7 @@ body {
 .tx-analytics-row .card { min-height: 112px; }
 .tx-analytics-row .card-header { width: 100%; color: inherit; }
 .tx-analytics-body { max-height: none; overflow: visible; }
+#fundCardBreakdownTabs .nav-link.active i { color: inherit !important; }
 
 #sidebar {
   width: 240px;
@@ -226,10 +229,26 @@ body {
 
 /* ── 반응형 ───────────────────────────────────────────────── */
 @media (max-width: 768px) {
+  body {
+    display: block;
+  }
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    height: 54px;
+    padding: 0 0.75rem 0 1rem;
+    background: linear-gradient(90deg, #1565C0 0%, #0D47A1 100%);
+    box-shadow: 0 2px 8px rgba(13, 71, 161, 0.2);
+  }
   #sidebar {
     display: flex !important;
     width: min(82vw, 280px);
     min-width: 0;
+    z-index: 1045;
     transform: translateX(-105%);
     transition: transform 0.2s ease;
   }
@@ -238,31 +257,24 @@ body {
   }
   #mobileNavToggle {
     display: inline-flex;
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 1035;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    box-shadow: 0 5px 18px rgba(13,71,161,0.3);
-    transition: bottom 0.2s ease;
-  }
-  body:has(#mobileTxSaveBar:not([hidden])) #mobileNavToggle {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    border-radius: 8px;
   }
   #sidebarBackdrop {
     position: fixed;
     inset: 0;
-    z-index: 90;
-    background: rgba(0,0,0,0.35);
+    z-index: 1040;
+    background: rgba(0,0,0,0.4);
   }
   body.sidebar-open #sidebar { transform: translateX(0); }
   body.sidebar-open #sidebarBackdrop { display: block; }
-  .container-fluid { padding-left: 1rem !important; padding-right: 1rem !important; }
-  .card-page-header { padding-right: 3.5rem; }
+  .container-fluid { padding: 1rem !important; }
+  .table-responsive .table { min-width: 560px; }
+  .table td.text-end, .table th.text-end, .table td:first-child { white-space: nowrap; }
+  .btn-sm, .form-select-sm, .form-control-sm { min-height: 38px; }
 }
 
 @media (max-width: 576px) {
@@ -287,7 +299,9 @@ body {
 
 @media (max-width: 767.98px) {
   #tab-tx { background: #F4F6F8; }
+}
 
+@media (max-width: 768px) {
   #txDesktopTableWrap {
     display: none;
   }
