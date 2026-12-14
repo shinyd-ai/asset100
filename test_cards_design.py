@@ -108,3 +108,21 @@ def test_mail_sync_uses_two_reviewable_checkbox_steps():
     assert "matched_transaction" in html
     assert "renderMailTransactionResults" in html
     assert "item.name" in html
+
+
+def test_mobile_and_sitewide_design_improvements():
+    cards_html = _read("templates/cards.html")
+    base_html = _read("templates/base.html")
+    dash_html = _read("templates/dashboard.html")
+    css = _read("static/css/style.css")
+
+    assert "pretendard" in base_html.lower()
+    assert "max-width: 768px" in base_html
+    assert "body:has(#mobileTxSaveBar:not([hidden])) #mobileNavToggle" in css
+    assert ".mobile-tx-chip--card" in css
+    assert "mobile-tx-chip--card" in cards_html
+    assert "mobileTxSheetDone" in cards_html
+    assert "scrollToTxList" in cards_html
+    assert "flex-wrap gap-2" in cards_html
+    assert "kpi-number" in dash_html
+    assert Path("DESIGN.md").exists()

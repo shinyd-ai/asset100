@@ -25,16 +25,16 @@ body {
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 .card-workspace-nav > i { grid-row: 1 / span 2; align-self: center; font-size: 1.2rem; color: #1565C0; }
-.card-workspace-nav > span { font-size: 0.86rem; font-weight: 700; }
-.card-workspace-nav > small { color: #6c757d; font-size: 0.7rem; white-space: nowrap; }
+.card-workspace-nav > span { font-size: 0.9rem; font-weight: 700; }
+.card-workspace-nav > small { color: #52606D; font-size: 0.8125rem; white-space: nowrap; }
 .card-workspace-nav:hover { border-color: #90caf9; color: #0D47A1; }
 .card-workspace-nav.active { border-color: #1565C0; background: #eaf3ff; color: #0D47A1; box-shadow: 0 0 0 1px #1565C0; }
 .card-workspace-nav.active > * { position: relative; z-index: 1; visibility: visible; opacity: 1; }
 .card-workspace-nav.active > span { color: #0D47A1; }
-.card-workspace-nav.active > small { color: #5f6f82; }
+.card-workspace-nav.active > small { color: #415266; }
 .card-workspace-nav:focus-visible { outline: 3px solid rgba(21,101,192,0.28); outline-offset: 2px; }
 .section-heading { border-left: 3px solid #1565C0; padding-left: 0.8rem; }
-.table td.text-end, .table th.text-end, #txTotal { font-variant-numeric: tabular-nums; }
+.table td.text-end, .table th.text-end, #txTotal, #totalAmount, .kpi-number, #mobileTxSummaryAmount, .mobile-tx-amount { font-variant-numeric: tabular-nums; }
 .tx-memo-cell {
   display: block;
   max-width: 200px;
@@ -227,16 +227,6 @@ body {
 /* ── 반응형 ───────────────────────────────────────────────── */
 @media (max-width: 768px) {
   #sidebar {
-    width: 200px;
-    min-width: 200px;
-  }
-  #main-content {
-    margin-left: 200px;
-  }
-}
-
-@media (max-width: 576px) {
-  #sidebar {
     display: flex !important;
     width: min(82vw, 280px);
     min-width: 0;
@@ -251,13 +241,17 @@ body {
     position: fixed;
     right: 1rem;
     bottom: 1rem;
-    z-index: 1100;
+    z-index: 1035;
     width: 48px;
     height: 48px;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
     box-shadow: 0 5px 18px rgba(13,71,161,0.3);
+    transition: bottom 0.2s ease;
+  }
+  body:has(#mobileTxSaveBar:not([hidden])) #mobileNavToggle {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
   #sidebarBackdrop {
     position: fixed;
@@ -269,6 +263,9 @@ body {
   body.sidebar-open #sidebarBackdrop { display: block; }
   .container-fluid { padding-left: 1rem !important; padding-right: 1rem !important; }
   .card-page-header { padding-right: 3.5rem; }
+}
+
+@media (max-width: 576px) {
   .card-workspace-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 0.35rem; }
 }
 
@@ -308,8 +305,8 @@ body {
     align-items: center;
     justify-content: flex-end;
     margin-bottom: 0.75rem;
-    color: #72808d;
-    font-size: 0.75rem;
+    color: #52606D;
+    font-size: 0.8125rem;
   }
 
   .mobile-tx-toolbar span { margin-right: auto; }
@@ -317,14 +314,15 @@ body {
   .mobile-tx-summary {
     display: grid;
     gap: 0.2rem;
-    margin: 0 0.75rem 1rem;
-    padding: 1rem;
+    margin: 0 0 1rem;
+    padding: 1rem 1.1rem;
     color: #fff;
     background: linear-gradient(135deg, #174D58, #126B73);
     border-radius: 1rem;
+    box-shadow: 0 4px 14px rgba(18, 107, 115, 0.18);
   }
 
-  .mobile-tx-summary span { font-size: 0.75rem; opacity: 0.78; }
+  .mobile-tx-summary span { font-size: 0.8125rem; opacity: 0.88; }
   .mobile-tx-summary strong { font-size: 1.45rem; letter-spacing: -0.04em; }
 
   .mobile-tx-list {
@@ -356,14 +354,45 @@ body {
     box-shadow: 0 1px 2px rgba(23, 33, 43, 0.035);
   }
 
+  .mobile-tx-row.is-selected {
+    border-color: #1565C0;
+    background: #F5F9FF;
+  }
+
+  .mobile-tx-row-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .mobile-tx-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.35rem -0.35rem 0 0;
+    cursor: pointer;
+  }
+
+  .mobile-tx-select input {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
   .mobile-tx-open { display: grid; gap: 0.35rem; width: 100%; padding: 0; color: inherit; text-align: left; background: transparent; border: 0; }
   .mobile-tx-merchant { display: flex; min-width: 0; align-items: center; gap: 0.35rem; font-weight: 720; letter-spacing: -0.025em; }
   .mobile-tx-merchant-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mobile-tx-meta { display: flex; gap: 0.3rem; }
-  .mobile-tx-chip { display: inline-flex; padding: 0.2rem 0.45rem; color: #296B69; background: #E5F3F1; border-radius: 999px; font-size: 0.69rem; font-weight: 650; }
+  .mobile-tx-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .mobile-tx-chip { display: inline-flex; padding: 0.2rem 0.5rem; color: #0D47A1; background: #EAF3FF; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
   .mobile-tx-chip--fund { color: #8B5C29; background: #F5ECDF; }
+  .mobile-tx-chip--card { color: #37474F; background: #ECEFF1; }
+  .mobile-tx-date { font-size: 0.8125rem; color: #52606D; }
   .mobile-tx-amount { font-size: 0.95rem; letter-spacing: -0.025em; }
-  .tx-link-status { color: #126B73; }
+  .mobile-tx-error { grid-column: 1 / -1; color: #B02A37; font-size: 0.8125rem; }
+  .tx-link-status { color: #1565C0; }
   .tx-manual-status { color: #8B5C29; }
 
   .mobile-tx-touch {
@@ -377,14 +406,21 @@ body {
     left: 0;
     z-index: 1040;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem 0.75rem;
     padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
     color: #17212B;
     background: #fff;
     border-top: 1px solid #E7EBEF;
     box-shadow: 0 -8px 24px rgba(31, 41, 51, 0.08);
+  }
+
+  .mobile-tx-bulk-controls {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
   }
 
   .mobile-tx-save-bar[hidden],
@@ -393,14 +429,14 @@ body {
   }
 
   .mobile-tx-save-bar .btn-primary {
-    background: #126B73;
-    border-color: #126B73;
+    background: #1565C0;
+    border-color: #1565C0;
   }
 
   .mobile-tx-save-bar .btn-primary:hover,
   .mobile-tx-save-bar .btn-primary:focus-visible {
-    background: #0F5960;
-    border-color: #0F5960;
+    background: #0D47A1;
+    border-color: #0D47A1;
   }
 
   .mobile-tx-sheet-backdrop[hidden],

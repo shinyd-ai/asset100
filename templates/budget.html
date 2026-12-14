@@ -75,7 +75,7 @@ const grid = new GridTable({
     { key: 'card_id',        type: 'select',
       options: () => allCards.map(c => ({ value: String(c.id), label: c.card_name || '카드' + c.card_num })),
       render: (v, row) => row.card_name
-        ? `<span class="badge bg-info-subtle text-info"><i class="bi bi-credit-card me-1"></i>${row.card_name}</span>`
+        ? `<span class="badge bg-info-subtle text-info-emphasis"><i class="bi bi-credit-card me-1"></i>${row.card_name}</span>`
         : '-' },
     { key: 'amount',         type: 'number', align: 'end',
       render: v => `<span class="fw-semibold text-danger">${fmt(v)}원</span>` },
