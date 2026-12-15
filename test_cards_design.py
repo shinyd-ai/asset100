@@ -128,4 +128,10 @@ def test_mobile_and_sitewide_design_improvements():
     assert "openNewSheet" in cards_html
     assert "mobile-topbar" in base_html
     assert "kpi-number" in dash_html
+    assert "animejs" in cards_html
+    assert "animateCountText" in cards_html
+    assert "animateProgressBars" in cards_html
+    assert "animateStaggeredRows" in cards_html
+    assert "prefersReducedMotion" in cards_html
+    assert "closeTxHistory" in cards_html
     assert Path("DESIGN.md").exists()

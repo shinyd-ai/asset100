@@ -428,7 +428,10 @@
         <div class="card border-0 shadow-sm h-100">
           <div class="card-header bg-white border-0 pt-3 pb-0 fw-semibold d-flex justify-content-between align-items-center">
             <span><i class="bi bi-clock-history me-2 text-primary"></i>선택 거래 과거 기록</span>
-            <span class="badge bg-primary-subtle text-primary" id="txHistoryBadge" style="display:none">추천 있음</span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary-subtle text-primary" id="txHistoryBadge" style="display:none">추천 있음</span>
+              <button type="button" class="btn-close btn-sm" aria-label="과거 기록 닫기" onclick="closeTxHistory()"></button>
+            </div>
           </div>
           <div class="card-body tx-analytics-body" id="txHistoryPanel">
             <p class="text-muted text-center small mb-0">거래 행의 <i class="bi bi-clock-history"></i> 버튼을 누르면 과거 분류를 보여줍니다.</p>
@@ -659,9 +662,80 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>
 const today = new Date();
 let allCards = [];
+
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function animateCountText(el, targetValue, formatFn, duration = 480) {
+  if (!el) return;
+  const target = Number(targetValue || 0);
+  const start = Number(el.dataset.animValue ?? 0);
+  el.dataset.animValue = String(target);
+  if (el._countAnim && typeof el._countAnim.pause === 'function') {
+    el._countAnim.pause();
+  }
+  if (prefersReducedMotion() || typeof anime === 'undefined' || start === target) {
+    el.textContent = formatFn(target);
+    return;
+  }
+  const state = { value: start };
+  el._countAnim = anime({
+    targets: state,
+    value: target,
+    round: 1,
+    duration,
+    easing: 'easeOutCubic',
+    update: () => { el.textContent = formatFn(state.value); },
+    complete: () => { el.textContent = formatFn(target); },
+  });
+}
+
+function animateProgressBars(container) {
+  if (!container) return;
+  const bars = [...container.querySelectorAll('.progress-bar[data-target-pct]')];
+  if (!bars.length) return;
+  if (prefersReducedMotion() || typeof anime === 'undefined') {
+    bars.forEach(bar => { bar.style.width = `${bar.dataset.targetPct}%`; });
+    return;
+  }
+  bars.forEach(bar => { bar.style.width = '0%'; });
+  anime({
+    targets: bars,
+    width: el => `${el.dataset.targetPct}%`,
+    duration: 520,
+    delay: anime.stagger(30),
+    easing: 'easeOutCubic',
+  });
+}
+
+function animateStaggeredRows(selector, maxRows = 20) {
+  const rows = [...document.querySelectorAll(selector)].slice(0, maxRows);
+  if (!rows.length || prefersReducedMotion() || typeof anime === 'undefined') return;
+  anime.remove(rows);
+  rows.forEach(row => {
+    row.style.opacity = '0';
+    row.style.transform = 'translateY(6px)';
+  });
+  anime({
+    targets: rows,
+    opacity: [0, 1],
+    translateY: [6, 0],
+    duration: 240,
+    delay: anime.stagger(24),
+    easing: 'easeOutCubic',
+    complete: () => {
+      rows.forEach(row => {
+        row.style.opacity = '';
+        row.style.transform = '';
+      });
+    },
+  });
+}
 
 initYearMonthFilters('txYear', 'txMonth', today.getFullYear(), today.getMonth() + 1);
 
@@ -768,7 +842,11 @@ const txGrid = new GridTable({
   selectable: true,
   onLoad: (rows, meta) => {
     document.getElementById('txCount').textContent = `${rows.length}건`;
-    document.getElementById('txTotal').textContent = `합계 ${fmt(meta.total ?? 0)}원`;
+    animateCountText(
+      document.getElementById('txTotal'),
+      meta.total ?? 0,
+      v => `합계 ${fmt(v)}원`
+    );
     
     // 필터 활성화 여부에 따라 '필터 초기화' 버튼 표시
     const hasFilter = Object.values(txGrid.filters).some(s => s.size > 0);
@@ -779,6 +857,7 @@ const txGrid = new GridTable({
     renderCatBreakdown(meta.by_category ?? [], meta.total ?? 0);
     updateSelectionUI(new Set());
     mobileTxController.setRows(rows, false);
+    animateStaggeredRows('#txTable tbody tr');
   },
   onSelectChange: selected => updateSelectionUI(selected),
   onStartEdit: (tr, row) => {
@@ -803,6 +882,7 @@ const txGrid = new GridTable({
 const _origTxRenderAll = txGrid._renderAll.bind(txGrid);
 txGrid._renderAll = function() {
   _origTxRenderAll();
+  animateStaggeredRows('#txTable tbody tr');
   if (typeof mobileTxController !== 'undefined') {
     mobileTxController.setRows(this.visibleRows || this.rows || [], true);
   }
@@ -989,7 +1069,8 @@ const mobileTxController = {
     const bulkControls = document.getElementById('mobileTxBulkControls');
     const summaryAmount = document.getElementById('mobileTxSummaryAmount');
     document.getElementById('mobileTxRowCount').textContent = `거래 ${this.rows.length}건`;
-    summaryAmount.textContent = `${fmt(this.rows.reduce((total, row) => total + Number(row.amount || 0), 0))}원`;
+    const totalAmt = this.rows.reduce((total, row) => total + Number(row.amount || 0), 0);
+    animateCountText(summaryAmount, totalAmt, v => `${fmt(v)}원`);
     this.populateOptions();
     toggle.setAttribute('aria-pressed', String(this.selectionMode));
     toggle.textContent = this.selectionMode ? '선택 완료' : '선택';
@@ -1021,6 +1102,7 @@ const mobileTxController = {
           ${error ? `<p class="mobile-tx-error mb-0">${escapeHtml(error.error)}</p>` : ''}
         </article>`;
       }).join('');
+      animateStaggeredRows('#mobileTxList .mobile-tx-row');
     }
     saveBar.hidden = !this.hasUnsavedChanges() && !this.selectionMode;
     draftCount.textContent = this.selectionMode
@@ -1120,6 +1202,9 @@ window.addEventListener('beforeunload', event => {
 });
 
 // 규칙 탭 클릭 시 로드
+document.getElementById('tab-card-breakdown-btn')?.addEventListener('shown.bs.tab', () => {
+  animateProgressBars(document.getElementById('cardBreakdown'));
+});
 document.querySelector('[href="#tab-rules"]').addEventListener('shown.bs.tab', () => rulesGrid.load());
 
 async function init() {
@@ -1174,12 +1259,75 @@ function fundGroupNameById(id) {
   return group ? group.name : '';
 }
 
+function revealHistoryCard(historyCard) {
+  if (!historyCard) return;
+  const wasHidden = historyCard.style.display === 'none';
+  historyCard.style.display = '';
+  if (prefersReducedMotion() || typeof anime === 'undefined') {
+    historyCard.style.opacity = '';
+    historyCard.style.height = '';
+    historyCard.style.overflow = '';
+    return;
+  }
+  anime.remove(historyCard);
+  if (wasHidden) {
+    historyCard.style.overflow = 'hidden';
+    historyCard.style.height = '0px';
+    historyCard.style.opacity = '0';
+    const targetH = historyCard.scrollHeight;
+    anime({
+      targets: historyCard,
+      height: [0, targetH],
+      opacity: [0, 1],
+      duration: 280,
+      easing: 'easeOutCubic',
+      complete: () => {
+        historyCard.style.height = '';
+        historyCard.style.overflow = '';
+        historyCard.style.opacity = '';
+      },
+    });
+  } else {
+    anime({
+      targets: historyCard,
+      opacity: [0.65, 1],
+      duration: 220,
+      easing: 'easeOutCubic',
+    });
+  }
+}
+
+function closeTxHistory() {
+  const historyCard = document.getElementById('txHistoryCard');
+  if (!historyCard || historyCard.style.display === 'none') return;
+  if (prefersReducedMotion() || typeof anime === 'undefined') {
+    historyCard.style.display = 'none';
+    return;
+  }
+  anime.remove(historyCard);
+  historyCard.style.overflow = 'hidden';
+  anime({
+    targets: historyCard,
+    height: [historyCard.offsetHeight, 0],
+    opacity: [1, 0],
+    duration: 220,
+    easing: 'easeOutCubic',
+    complete: () => {
+      historyCard.style.display = 'none';
+      historyCard.style.height = '';
+      historyCard.style.overflow = '';
+      historyCard.style.opacity = '';
+    },
+  });
+}
+
 async function openTxHistory(event, rowId) {
   event?.stopPropagation();
   if (txGrid._tr) txGrid.cancelEdit();
   const historyCard = document.getElementById('txHistoryCard');
   const panel = document.getElementById('txHistoryPanel');
   const badge = document.getElementById('txHistoryBadge');
+  const wasHidden = historyCard.style.display === 'none';
   historyCard.style.display = '';
   badge.style.display = 'none';
   panel.innerHTML = `
@@ -1187,6 +1335,10 @@ async function openTxHistory(event, rowId) {
       <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
       <div class="text-muted small mt-2">과거 기록을 찾는 중...</div>
     </div>`;
+  if (wasHidden) {
+    historyCard.style.display = 'none';
+    revealHistoryCard(historyCard);
+  }
 
   const data = await fetchJSON(`/api/card-tx/${rowId}/history`);
   if (!data || data.error) {
@@ -1232,7 +1384,7 @@ function renderTxHistory(data) {
       </div>
       ${hasRecommendation ? `
         <div class="d-flex flex-wrap gap-2 mb-3">
-          ${recCategory ? `<span class="badge bg-info-subtle text-info">${escapeHtml(recCategory)}</span>` : '<span class="badge bg-secondary-subtle text-secondary">카테고리 없음</span>'}
+          ${recCategory ? `<span class="badge bg-info-subtle text-info-emphasis">${escapeHtml(recCategory)}</span>` : '<span class="badge bg-secondary-subtle text-secondary">카테고리 없음</span>'}
           ${recFundName ? `<span class="badge bg-warning-subtle text-warning-emphasis">${escapeHtml(recFundName)}</span>` : '<span class="badge bg-secondary-subtle text-secondary">자금 그룹 없음</span>'}
         </div>
         <div class="d-grid gap-2">
@@ -1262,7 +1414,7 @@ function renderHistoryItem(row) {
         <div class="small fw-semibold text-nowrap">${fmt(row.amount || 0)}원</div>
       </div>
       <div class="d-flex flex-wrap gap-1 mt-2">
-        <span class="badge bg-info-subtle text-info">${escapeHtml(row.category || '-')}</span>
+        <span class="badge bg-info-subtle text-info-emphasis">${escapeHtml(row.category || '-')}</span>
         <span class="badge bg-warning-subtle text-warning-emphasis">${escapeHtml(fundName)}</span>
       </div>
     </div>`;
@@ -1330,7 +1482,7 @@ function renderFundBreakdown(byFundGroup, total) {
             <span class="small fw-semibold ${isDone ? '' : 'text-primary-emphasis'}">${item.name}</span>
           </div>
           <div class="d-flex align-items-center gap-2">
-            <span class="small text-muted">${fmt(item.total)}원</span>
+            <span class="small text-muted count-up-amt" data-target-amt="${item.total}">0원</span>
             <i class="bi ${isDone ? 'bi-check-circle-fill text-success' : 'bi-check-circle text-muted'} fs-6" 
                style="cursor:pointer" 
                onclick="toggleFundGroupStatus('${item.name}')" 
@@ -1338,10 +1490,14 @@ function renderFundBreakdown(byFundGroup, total) {
           </div>
         </div>
         <div class="progress" style="height:6px; cursor:pointer" onclick="filterByFundGroup('${item.name}')">
-          <div class="progress-bar" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
+          <div class="progress-bar" data-target-pct="${pct}" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
         </div>
       </div>`;
   }).join('');
+  el.querySelectorAll('.count-up-amt').forEach(node => {
+    animateCountText(node, Number(node.dataset.targetAmt || 0), v => `${fmt(v)}원`, 450);
+  });
+  animateProgressBars(el);
 }
 
 function toggleFundGroupStatus(name) {
@@ -1377,22 +1533,32 @@ function renderCardBreakdown(byCard, total) {
     return;
   }
   el.innerHTML = byCard.map((item, i) => {
-    const pct   = total ? Math.round(item.total / total * 100) : 0;
+    const cardInfo = allCards.find(c => (c.card_name || ('카드' + c.card_num)) === item.name);
+    const limitAmt = Number(cardInfo?.limit_amount || 0);
+    const hasLimit = limitAmt > 0;
+    const pct = hasLimit
+      ? Math.min(100, Math.round(item.total / limitAmt * 100))
+      : (total ? Math.round(item.total / total * 100) : 0);
+    const pctLabel = hasLimit ? `한도 ${pct}%` : `${pct}%`;
     const color = CARD_COLORS[i % CARD_COLORS.length];
     return `
       <div class="mb-3 card-breakdown-item" data-card-name="${escapeHtml(item.name)}" style="cursor:pointer; opacity:0.9" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.9" title="클릭 시 해당 카드 거래 필터링">
         <div class="d-flex justify-content-between mb-1">
           <span class="small fw-semibold text-primary-emphasis">${escapeHtml(item.name)}</span>
-          <span class="small text-muted">${fmt(item.total)}원 <span class="text-secondary">(${pct}%)</span></span>
+          <span class="small text-muted"><span class="count-up-amt" data-target-amt="${item.total}">0원</span> <span class="text-secondary">(${pctLabel})</span></span>
         </div>
         <div class="progress" style="height:6px">
-          <div class="progress-bar" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
+          <div class="progress-bar" data-target-pct="${pct}" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
         </div>
       </div>`;
   }).join('');
   el.querySelectorAll('.card-breakdown-item').forEach(row => {
     row.addEventListener('click', () => filterByCard(row.dataset.cardName));
   });
+  el.querySelectorAll('.count-up-amt').forEach(node => {
+    animateCountText(node, Number(node.dataset.targetAmt || 0), v => `${fmt(v)}원`, 450);
+  });
+  animateProgressBars(el);
 }
 
 function filterByCard(name) {
@@ -1417,13 +1583,17 @@ function renderCatBreakdown(byCategory, total) {
       <div class="mb-3" style="cursor:pointer; opacity:0.9" onclick="filterByCategory('${item.category}')" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.9">
         <div class="d-flex justify-content-between mb-1">
           <span class="small fw-semibold text-primary-emphasis">${item.category}</span>
-          <span class="small text-muted">${fmt(item.total)}원 <span class="text-secondary">(${pct}%)</span></span>
+          <span class="small text-muted"><span class="count-up-amt" data-target-amt="${item.total}">0원</span> <span class="text-secondary">(${pct}%)</span></span>
         </div>
         <div class="progress" style="height:6px">
-          <div class="progress-bar" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
+          <div class="progress-bar" data-target-pct="${pct}" style="width:${pct}%;background-color:${color}" role="progressbar"></div>
         </div>
       </div>`;
   }).join('');
+  el.querySelectorAll('.count-up-amt').forEach(node => {
+    animateCountText(node, Number(node.dataset.targetAmt || 0), v => `${fmt(v)}원`, 450);
+  });
+  animateProgressBars(el);
 }
 
 function filterByCategory(name) {
