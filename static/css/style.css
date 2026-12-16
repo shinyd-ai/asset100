@@ -366,6 +366,11 @@ body {
     border: 1px solid #E7EBEF;
     border-radius: 0.9rem;
     box-shadow: 0 1px 2px rgba(23, 33, 43, 0.035);
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .mobile-tx-row:active {
+    transform: scale(0.985);
   }
 
   .mobile-tx-row.is-selected {
@@ -487,10 +492,21 @@ body {
 
   .mobile-tx-sheet-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     background: #fff;
     border-bottom: 1px solid #e5e8eb;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .mobile-tx-sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 0.55rem auto 0;
+    border-radius: 999px;
+    background: #CFD8DC;
   }
 
   .mobile-tx-sheet .form-label,

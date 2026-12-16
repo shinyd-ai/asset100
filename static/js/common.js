@@ -461,3 +461,98 @@ function initYearMonthFilters(yearId, monthId, defaultYear, defaultMonth) {
     monthSel.appendChild(opt);
   }
 }
+
+
+// ── 공통 모션 유틸리티 (Anime.js + reduced-motion 존중) ──────
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function animateCountText(el, targetValue, formatFn, duration = 480, decimals = 0) {
+  if (!el) return;
+  const target = Number(targetValue || 0);
+  const start = Number(el.dataset.animValue ?? 0);
+  el.dataset.animValue = String(target);
+  if (el._countAnim && typeof el._countAnim.pause === 'function') {
+    el._countAnim.pause();
+  }
+  if (prefersReducedMotion() || typeof anime === 'undefined' || start === target) {
+    el.textContent = formatFn(target);
+    return;
+  }
+  const factor = Math.pow(10, decimals);
+  const state = { value: start };
+  el._countAnim = anime({
+    targets: state,
+    value: target,
+    duration,
+    easing: 'easeOutCubic',
+    update: () => {
+      const val = decimals ? Math.round(state.value * factor) / factor : Math.round(state.value);
+      el.textContent = formatFn(val);
+    },
+    complete: () => { el.textContent = formatFn(target); },
+  });
+}
+
+function animateProgressBars(container) {
+  if (!container) return;
+  const bars = [...container.querySelectorAll('.progress-bar[data-target-pct]')];
+  if (!bars.length) return;
+  if (prefersReducedMotion() || typeof anime === 'undefined') {
+    bars.forEach(bar => { bar.style.width = `${bar.dataset.targetPct}%`; });
+    return;
+  }
+  bars.forEach(bar => { bar.style.width = '0%'; });
+  anime({
+    targets: bars,
+    width: el => `${el.dataset.targetPct}%`,
+    duration: 520,
+    delay: anime.stagger(30),
+    easing: 'easeOutCubic',
+  });
+}
+
+function animateStaggeredRows(selector, maxRows = 20, delayMs = 24) {
+  const rows = [...document.querySelectorAll(selector)].slice(0, maxRows);
+  if (!rows.length || prefersReducedMotion() || typeof anime === 'undefined') return;
+  anime.remove(rows);
+  rows.forEach(row => {
+    row.style.opacity = '0';
+    row.style.transform = 'translateY(6px)';
+  });
+  anime({
+    targets: rows,
+    opacity: [0, 1],
+    translateY: [6, 0],
+    duration: 240,
+    delay: anime.stagger(delayMs),
+    easing: 'easeOutCubic',
+    complete: () => {
+      rows.forEach(row => {
+        row.style.opacity = '';
+        row.style.transform = '';
+      });
+    },
+  });
+}
+
+function observeOnce(el, callback) {
+  if (!el) return;
+  if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+    callback();
+    return;
+  }
+  const rect = el.getBoundingClientRect();
+  if (rect.top < window.innerHeight && rect.bottom > 0) {
+    callback();
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting)) {
+      observer.disconnect();
+      callback();
+    }
+  }, { threshold: 0.1 });
+  observer.observe(el);
+}

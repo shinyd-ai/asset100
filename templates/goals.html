@@ -52,12 +52,15 @@ const grid = new GridTable({
             <small class="fw-semibold">${pct}%</small>
           </div>
           <div class="progress" style="height:6px">
-            <div class="progress-bar ${barClass}" style="width:${pct}%"></div>
+            <div class="progress-bar ${barClass}" data-target-pct="${pct}" style="width:${pct}%"></div>
           </div>
         </div>`;
       }},
   ],
   apiUrl: '/api/goals',
+  onLoad: () => {
+    animateProgressBars(document.getElementById('dataTable'));
+  },
 });
 
 grid.load();

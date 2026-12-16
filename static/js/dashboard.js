@@ -67,11 +67,15 @@ async function loadDashboard(year, month) {
   document.getElementById('label-expense').textContent = prefix + ' 지출';
   document.getElementById('label-chart-ie').textContent = prefix;
 
-  // KPI 값
-  document.getElementById('kpi-networth').textContent = fmt(d.net_worth) + '원';
-  document.getElementById('kpi-income').textContent   = fmt(d.income_total) + '원';
-  document.getElementById('kpi-expense').textContent  = fmt(d.expense_total) + '원';
-  document.getElementById('kpi-loans').textContent    = fmt(d.loan_total) + '원';
+  // KPI 값 (카운트업)
+  animateCountText(document.getElementById('kpi-networth'), d.net_worth, v => fmt(v) + '원');
+  animateCountText(document.getElementById('kpi-income'),   d.income_total, v => fmt(v) + '원');
+  animateCountText(document.getElementById('kpi-expense'),  d.expense_total, v => fmt(v) + '원');
+  animateCountText(document.getElementById('kpi-loans'),    d.loan_total, v => fmt(v) + '원');
+  if (!window._dashCardsAnimated) {
+    window._dashCardsAnimated = true;
+    animateStaggeredRows('.summary-card', 4, 40);
+  }
 
   // 차트 재생성
   renderAssetPie(d.asset_breakdown);

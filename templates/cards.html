@@ -549,7 +549,8 @@
 
     <div class="mobile-tx-sheet-backdrop" id="mobileTxSheetBackdrop" hidden></div>
     <section class="mobile-tx-sheet" id="mobileTxEditSheet" role="dialog" aria-modal="true" aria-labelledby="mobileTxSheetTitle" hidden>
-      <div class="mobile-tx-sheet-header">
+      <div class="mobile-tx-sheet-handle" id="mobileTxSheetHandle" aria-hidden="true"></div>
+      <div class="mobile-tx-sheet-header" id="mobileTxSheetHeader">
         <h3 class="h6 mb-0" id="mobileTxSheetTitle">카드 거래 수정</h3>
         <button type="button" class="btn-close mobile-tx-touch" id="mobileTxSheetClose" aria-label="수정 닫기"></button>
       </div>
@@ -662,80 +663,9 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>
 const today = new Date();
 let allCards = [];
-
-function prefersReducedMotion() {
-  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function animateCountText(el, targetValue, formatFn, duration = 480) {
-  if (!el) return;
-  const target = Number(targetValue || 0);
-  const start = Number(el.dataset.animValue ?? 0);
-  el.dataset.animValue = String(target);
-  if (el._countAnim && typeof el._countAnim.pause === 'function') {
-    el._countAnim.pause();
-  }
-  if (prefersReducedMotion() || typeof anime === 'undefined' || start === target) {
-    el.textContent = formatFn(target);
-    return;
-  }
-  const state = { value: start };
-  el._countAnim = anime({
-    targets: state,
-    value: target,
-    round: 1,
-    duration,
-    easing: 'easeOutCubic',
-    update: () => { el.textContent = formatFn(state.value); },
-    complete: () => { el.textContent = formatFn(target); },
-  });
-}
-
-function animateProgressBars(container) {
-  if (!container) return;
-  const bars = [...container.querySelectorAll('.progress-bar[data-target-pct]')];
-  if (!bars.length) return;
-  if (prefersReducedMotion() || typeof anime === 'undefined') {
-    bars.forEach(bar => { bar.style.width = `${bar.dataset.targetPct}%`; });
-    return;
-  }
-  bars.forEach(bar => { bar.style.width = '0%'; });
-  anime({
-    targets: bars,
-    width: el => `${el.dataset.targetPct}%`,
-    duration: 520,
-    delay: anime.stagger(30),
-    easing: 'easeOutCubic',
-  });
-}
-
-function animateStaggeredRows(selector, maxRows = 20) {
-  const rows = [...document.querySelectorAll(selector)].slice(0, maxRows);
-  if (!rows.length || prefersReducedMotion() || typeof anime === 'undefined') return;
-  anime.remove(rows);
-  rows.forEach(row => {
-    row.style.opacity = '0';
-    row.style.transform = 'translateY(6px)';
-  });
-  anime({
-    targets: rows,
-    opacity: [0, 1],
-    translateY: [6, 0],
-    duration: 240,
-    delay: anime.stagger(24),
-    easing: 'easeOutCubic',
-    complete: () => {
-      rows.forEach(row => {
-        row.style.opacity = '';
-        row.style.transform = '';
-      });
-    },
-  });
-}
 
 initYearMonthFilters('txYear', 'txMonth', today.getFullYear(), today.getMonth() + 1);
 
@@ -979,6 +909,27 @@ const mobileTxController = {
     document.getElementById('mobileTxDate').value = row.date || '';
   },
 
+  _showSheet() {
+    const sheet = document.getElementById('mobileTxEditSheet');
+    const backdrop = document.getElementById('mobileTxSheetBackdrop');
+    const wasHidden = sheet.hidden;
+    sheet.hidden = false;
+    backdrop.hidden = false;
+    sheet.style.transform = '';
+    if (wasHidden && !prefersReducedMotion() && typeof anime !== 'undefined') {
+      anime.remove([sheet, backdrop]);
+      anime({ targets: backdrop, opacity: [0, 1], duration: 200, easing: 'easeOutQuad' });
+      anime({
+        targets: sheet,
+        translateY: ['100%', '0%'],
+        duration: 320,
+        easing: 'spring(1, 90, 14, 0)',
+        complete: () => { sheet.style.transform = ''; },
+      });
+    }
+    document.getElementById('mobileTxMerchant').focus();
+  },
+
   openSheet(id) {
     const row = this.effectiveRow(id);
     if (!row) return;
@@ -986,9 +937,7 @@ const mobileTxController = {
     document.getElementById('mobileTxSheetTitle').textContent = '카드 거래 수정';
     document.getElementById('mobileTxSheetDone').textContent = '적용';
     this.syncSheet(row);
-    document.getElementById('mobileTxEditSheet').hidden = false;
-    document.getElementById('mobileTxSheetBackdrop').hidden = false;
-    document.getElementById('mobileTxMerchant').focus();
+    this._showSheet();
   },
 
   openNewSheet() {
@@ -1002,9 +951,35 @@ const mobileTxController = {
       name: '', category: '', fund_group_id: '', amount: 0, memo: '', installment: 1,
       date: `${y}-${m}-${d}`,
     });
-    document.getElementById('mobileTxEditSheet').hidden = false;
-    document.getElementById('mobileTxSheetBackdrop').hidden = false;
-    document.getElementById('mobileTxMerchant').focus();
+    this._showSheet();
+  },
+
+  closeSheet() {
+    this.sheetTransactionId = null;
+    const sheet = document.getElementById('mobileTxEditSheet');
+    const backdrop = document.getElementById('mobileTxSheetBackdrop');
+    if (sheet.hidden) return;
+    if (prefersReducedMotion() || typeof anime === 'undefined') {
+      sheet.hidden = true;
+      backdrop.hidden = true;
+      sheet.style.transform = '';
+      backdrop.style.opacity = '';
+      return;
+    }
+    anime.remove([sheet, backdrop]);
+    anime({ targets: backdrop, opacity: [1, 0], duration: 180, easing: 'easeInQuad' });
+    anime({
+      targets: sheet,
+      translateY: ['0%', '100%'],
+      duration: 210,
+      easing: 'easeInCubic',
+      complete: () => {
+        sheet.hidden = true;
+        backdrop.hidden = true;
+        sheet.style.transform = '';
+        backdrop.style.opacity = '';
+      },
+    });
   },
 
   async submitSheetDone() {
@@ -1031,12 +1006,6 @@ const mobileTxController = {
       return;
     }
     this.closeSheet();
-  },
-
-  closeSheet() {
-    this.sheetTransactionId = null;
-    document.getElementById('mobileTxEditSheet').hidden = true;
-    document.getElementById('mobileTxSheetBackdrop').hidden = true;
   },
 
   populateOptions() {
@@ -1104,7 +1073,18 @@ const mobileTxController = {
       }).join('');
       animateStaggeredRows('#mobileTxList .mobile-tx-row');
     }
+    const wasSaveBarHidden = saveBar.hidden;
     saveBar.hidden = !this.hasUnsavedChanges() && !this.selectionMode;
+    if (wasSaveBarHidden && !saveBar.hidden && !prefersReducedMotion() && typeof anime !== 'undefined') {
+      anime.remove(saveBar);
+      anime({
+        targets: saveBar,
+        translateY: ['100%', '0%'],
+        duration: 240,
+        easing: 'easeOutCubic',
+        complete: () => { saveBar.style.transform = ''; },
+      });
+    }
     draftCount.textContent = this.selectionMode
       ? `${this.selectedIds.size}건 선택 · ${this.draftChanges.size}건 수정 대기`
       : `${this.draftChanges.size}건 수정 대기`;
@@ -1167,6 +1147,45 @@ document.addEventListener('keydown', event => {
     mobileTxController.closeSheet();
   }
 });
+
+// 모바일 바텀 시트 스와이프 다운 닫기
+(() => {
+  const sheet = document.getElementById('mobileTxEditSheet');
+  const header = document.getElementById('mobileTxSheetHeader');
+  const handle = document.getElementById('mobileTxSheetHandle');
+  if (!sheet || !header) return;
+  let startY = null;
+  let deltaY = 0;
+  const onDown = e => {
+    if (e.target.closest('button')) return;
+    startY = e.clientY;
+    deltaY = 0;
+    sheet.style.transition = 'none';
+  };
+  const onMove = e => {
+    if (startY === null) return;
+    deltaY = Math.max(0, e.clientY - startY);
+    sheet.style.transform = `translateY(${deltaY}px)`;
+  };
+  const onUp = () => {
+    if (startY === null) return;
+    startY = null;
+    sheet.style.transition = '';
+    if (deltaY > 72) {
+      mobileTxController.closeSheet();
+    } else if (!prefersReducedMotion() && typeof anime !== 'undefined') {
+      anime({ targets: sheet, translateY: 0, duration: 180, easing: 'easeOutCubic', complete: () => { sheet.style.transform = ''; } });
+    } else {
+      sheet.style.transform = '';
+    }
+  };
+  [header, handle].filter(Boolean).forEach(el => {
+    el.addEventListener('pointerdown', onDown);
+  });
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+})();
 document.getElementById('mobileTxList').addEventListener('click', event => {
   const open = event.target.closest('[data-mobile-tx-open]');
   const select = event.target.closest('[data-mobile-tx-select]');

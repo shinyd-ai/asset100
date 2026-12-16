@@ -114,6 +114,7 @@ def test_mobile_and_sitewide_design_improvements():
     cards_html = _read("templates/cards.html")
     base_html = _read("templates/base.html")
     dash_html = _read("templates/dashboard.html")
+    common_js = _read("static/js/common.js")
     css = _read("static/css/style.css")
 
     assert "pretendard" in base_html.lower()
@@ -122,16 +123,17 @@ def test_mobile_and_sitewide_design_improvements():
     assert ".mobile-tx-chip--card" in css
     assert "mobile-tx-chip--card" in cards_html
     assert "mobileTxSheetDone" in cards_html
+    assert "mobile-tx-sheet-handle" in cards_html
     assert "scrollToTxList" in cards_html
     assert "flex-wrap gap-2" in cards_html
     assert "allRows" in cards_html
     assert "openNewSheet" in cards_html
     assert "mobile-topbar" in base_html
     assert "kpi-number" in dash_html
-    assert "animejs" in cards_html
-    assert "animateCountText" in cards_html
-    assert "animateProgressBars" in cards_html
-    assert "animateStaggeredRows" in cards_html
-    assert "prefersReducedMotion" in cards_html
+    assert "animejs" in base_html
+    assert "animateCountText" in common_js
+    assert "animateProgressBars" in common_js
+    assert "animateStaggeredRows" in common_js
+    assert "prefersReducedMotion" in common_js
     assert "closeTxHistory" in cards_html
     assert Path("DESIGN.md").exists()

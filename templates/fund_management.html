@@ -168,10 +168,10 @@ async function loadSummary() {
               <h6 class="fw-bold mb-0">${d.name}</h6>
               <span class="badge bg-warning-subtle text-warning-emphasis">${budgetText}</span>
             </div>
-            <div class="fs-4 fw-bold mb-2 ${over ? 'text-danger' : ''}">${fmt(d.actual)}원</div>
+            <div class="fs-4 fw-bold mb-2 ${over ? 'text-danger' : ''} kpi-number count-up-amt" data-target-amt="${d.actual}">0원</div>
             ${d.budget > 0 ? `
             <div class="progress mb-1" style="height:8px">
-              <div class="progress-bar ${barColor}" style="width:${pct}%" role="progressbar"></div>
+              <div class="progress-bar ${barColor}" data-target-pct="${pct}" style="width:${pct}%" role="progressbar"></div>
             </div>
             <div class="d-flex justify-content-between">
               <small class="text-muted">${pct}% 사용</small>
@@ -183,6 +183,13 @@ async function loadSummary() {
         </div>
       </div>`;
   }).join('');
+
+  observeOnce(container, () => {
+    container.querySelectorAll('.count-up-amt').forEach(node => {
+      animateCountText(node, Number(node.dataset.targetAmt || 0), v => fmt(v) + '원', 480);
+    });
+    animateProgressBars(container);
+  });
 
   renderBudgetInputs();
 }
