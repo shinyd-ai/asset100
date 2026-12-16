@@ -295,11 +295,16 @@ def api_card_tx():
         )
         # 카드별 집계
         card_map = {}
+        card_billed_map = {}
         for r in rows:
-            cname = r['card_name'] or '-'
-            card_map[cname] = card_map.get(cname, 0) + r['amount']
+            rd = dict(r)
+            cname = rd['card_name'] or '-'
+            card_map[cname] = card_map.get(cname, 0) + rd['amount']
+            billed = rd.get('billed_amount') if rd.get('billed_amount') is not None else rd['amount']
+            card_billed_map[cname] = card_billed_map.get(cname, 0) + billed
         by_card = sorted(
-            [{'name': n, 'total': t} for n, t in card_map.items()],
+            [{'name': n, 'total': t, 'billed_total': card_billed_map.get(n, t)}
+             for n, t in card_map.items()],
             key=lambda x: x['total'], reverse=True
         )
         return jsonify({'rows': [serialize_card_transaction(row) for row in rows], 'total': total,
@@ -1453,6 +1458,64 @@ def api_card_tx_detail(rid):
     db.execute("DELETE FROM card_tx WHERE id = ?", (rid,))
     db.commit()
     return jsonify({'ok': True})
+
+
+def _strip_split_memo(memo):
+    parts = [p.strip() for p in str(memo or '').split(' | ') if p.strip()]
+    return ' | '.join(p for p in parts if not p.startswith('[N빵 '))
+
+
+@app.route('/api/card-tx/<int:rid>/split', methods=['POST'])
+def api_card_tx_split(rid):
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    row = db.execute("SELECT * FROM card_tx WHERE id = ?", (rid,)).fetchone()
+    if not row:
+        return jsonify({'ok': False, 'error': '거래를 찾을 수 없습니다.'}), 404
+    row = dict(row)
+
+    if data.get('reset'):
+        restored = row['billed_amount'] if row.get('billed_amount') is not None else row['amount']
+        new_memo = _strip_split_memo(row.get('memo'))
+        db.execute(
+            "UPDATE card_tx SET amount = ?, billed_amount = NULL, memo = ? WHERE id = ?",
+            (restored, new_memo, rid),
+        )
+        if row.get('budget_id'):
+            db.execute("UPDATE budget SET amount = ?, memo = ? WHERE id = ?", (restored, new_memo, row['budget_id']))
+        db.commit()
+        updated = db.execute("SELECT * FROM card_tx WHERE id = ?", (rid,)).fetchone()
+        return jsonify({'ok': True, 'transaction': serialize_card_transaction(updated)})
+
+    explicit_billed = data.get('billed_amount')
+    if explicit_billed is not None and str(explicit_billed).strip() != '':
+        billed_amount = int(explicit_billed)
+    else:
+        billed_amount = row['billed_amount'] if row.get('billed_amount') is not None else int(row['amount'])
+
+    split_count = data.get('split_count')
+    my_amount = data.get('my_amount')
+    if my_amount is not None and str(my_amount).strip() != '':
+        new_amount = int(my_amount)
+        label = f"[N빵 실부담 · 명세서 {billed_amount:,}원]"
+    elif split_count is not None and int(split_count) >= 2:
+        n = int(split_count)
+        new_amount = round(billed_amount / n)
+        label = f"[N빵 1/{n} · 명세서 {billed_amount:,}원]"
+    else:
+        return jsonify({'ok': False, 'error': '분할 인원(2 이상) 또는 실부담 금액을 입력해주세요.'}), 400
+
+    base_memo = _strip_split_memo(row.get('memo'))
+    new_memo = f"{base_memo} | {label}" if base_memo else label
+    db.execute(
+        "UPDATE card_tx SET amount = ?, billed_amount = ?, memo = ? WHERE id = ?",
+        (new_amount, billed_amount, new_memo, rid),
+    )
+    if row.get('budget_id'):
+        db.execute("UPDATE budget SET amount = ?, memo = ? WHERE id = ?", (new_amount, new_memo, row['budget_id']))
+    db.commit()
+    updated = db.execute("SELECT * FROM card_tx WHERE id = ?", (rid,)).fetchone()
+    return jsonify({'ok': True, 'transaction': serialize_card_transaction(updated)})
 
 
 @app.route('/api/card-tx/<int:rid>/history')

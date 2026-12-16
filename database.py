@@ -130,6 +130,7 @@ def init_db():
             name            TEXT,
             category        TEXT,
             amount          INTEGER NOT NULL DEFAULT 0,
+            billed_amount   INTEGER,
             installment     INTEGER DEFAULT 1,
             memo            TEXT,
             source_key      TEXT
@@ -349,6 +350,7 @@ def init_db():
         "ALTER TABLE card_tx  ADD COLUMN IF NOT EXISTS fund_group_id     INTEGER REFERENCES fund_groups(id)",
         "ALTER TABLE card_tx  ADD COLUMN IF NOT EXISTS fund_group_locked INTEGER DEFAULT 0",
         "ALTER TABLE card_tx  ADD COLUMN IF NOT EXISTS source_key         TEXT",
+        "ALTER TABLE card_tx  ADD COLUMN IF NOT EXISTS billed_amount      INTEGER",
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_card_tx_source_key ON card_tx(source_key) WHERE source_key IS NOT NULL",
         "CREATE TABLE IF NOT EXISTS card_payment_links (payment_source_key TEXT PRIMARY KEY, card_tx_id INTEGER NOT NULL REFERENCES card_tx(id) ON DELETE CASCADE, linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW())",
         "CREATE INDEX IF NOT EXISTS idx_card_payment_links_tx ON card_payment_links(card_tx_id)",

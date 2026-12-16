@@ -340,3 +340,26 @@ def test_mail_transaction_result_exposes_registered_transaction_details():
         'card_company': '삼성카드', 'name': '테스트가맹점', 'amount': 12300,
         'status': '신규 등록', 'subject': '[삼성카드] 승인 안내',
     }
+
+
+def test_parse_hyundai_statement_uses_installment_payment_amount():
+    from statement_parser import parse_hyundai_statement_html
+    html = """
+    <html><body>2026년 12월<table>
+      <tr>
+        <td>11.23</td><td>본인 무신사 현대카드</td><td>토스페이먼츠</td>
+        <td>280,000</td><td>0</td><td>0</td><td>1.0</td><td>2,800</td><td>280,000</td><td>0</td><td>0</td>
+      </tr>
+      <tr>
+        <td>10.26</td><td>본인 네이버 현대카드</td><td>우리필라테스</td>
+        <td>640,000</td><td>3</td><td>2</td><td>0</td><td>0</td><td>213,300</td><td>213,300</td><td>0</td>
+      </tr>
+    </table></body></html>
+    """
+    txs = parse_hyundai_statement_html(html)
+    assert len(txs) == 2
+    assert txs[0]['amount'] == 280000
+    assert txs[0]['installment'] == 1
+    assert txs[1]['amount'] == 213300
+    assert txs[1]['installment'] == 3
+    assert txs[1]['memo'] == '할부 2/3회 (원금 640,000원)'

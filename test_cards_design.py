@@ -136,4 +136,6 @@ def test_mobile_and_sitewide_design_improvements():
     assert "animateStaggeredRows" in common_js
     assert "prefersReducedMotion" in common_js
     assert "closeTxHistory" in cards_html
+    assert "applyCardTxSplit" in cards_html
+    assert "mobileTxSplitGroup" in cards_html
     assert Path("DESIGN.md").exists()

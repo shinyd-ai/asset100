@@ -148,16 +148,31 @@ def parse_hyundai_statement_html(html_str, default_year=None):
                 store_name = td_texts[2]
                 amt_str = td_texts[3].replace(',', '')
                 if amt_str.replace('-', '').isdigit() and len(amt_str) >= 1:
-                    amount = int(amt_str)
-                    transactions.append({
+                    orig_amount = int(amt_str)
+                    amount = orig_amount
+                    installment = 1
+                    memo = ''
+                    if len(td_texts) >= 9:
+                        pay_str = td_texts[8].replace(',', '')
+                        if pay_str.replace('-', '').isdigit() and len(pay_str) >= 1:
+                            amount = int(pay_str)
+                        if td_texts[4].isdigit() and int(td_texts[4]) > 1:
+                            installment = int(td_texts[4])
+                            round_num = int(td_texts[5]) if td_texts[5].isdigit() and int(td_texts[5]) > 0 else None
+                            if round_num:
+                                memo = f"할부 {round_num}/{installment}회 (원금 {orig_amount:,}원)"
+                    item = {
                         'card_company': '현대카드',
                         'card_name': card_name,
                         'date': tx_date,
                         'name': store_name,
                         'amount': amount,
-                        'installment': 1,
+                        'installment': installment,
                         'source': '이용명세서'
-                    })
+                    }
+                    if memo:
+                        item['memo'] = memo
+                    transactions.append(item)
 
     return transactions
 
